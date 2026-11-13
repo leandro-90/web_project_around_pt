@@ -12,17 +12,17 @@
 <body class="page">
   <div class="page__content">
     <header class="header page__section">
-      <img alt="Logotipo Around The U.S." class="logo header__logo" src="./images/logo.svg" />
+      <img alt="Logotipo Around The U.S." class="header__logo" src="./images/logo.svg" />
     </header>
     <main class="content">
       <section class="profile page__section">
-        <img class="profile__image" src="./images/avatar.jpg" alt="Avatar" />
+        <img class="profile__image" src="./images/avatar.jpg" alt="Retrato de Jacques Cousteau" />
         <div class="profile__info">
           <h1 class="profile__title">Jacques Cousteau</h1>
-          <button aria-label="Editar perfil" class="profile__edit-button buttonEdit" type="button"></button>
+          <button aria-label="Editar perfil" class="profile__edit-button" type="button"></button>
           <p class="profile__description">Explorador</p>
         </div>
-        <button aria-label="Adicionar cartão" class="profile__add-button buttonEdit" type="button"></button>
+        <button aria-label="Adicionar cartão" class="profile__add-button" type="button"></button>
       </section>
       <section class="cards page__section">
         <ul class="cards__list"></ul>
@@ -49,7 +49,7 @@
               placeholder="Sobre mim" type="text" required minlength="2" maxlength="200" />
             <span class="popup__error description-error"></span>
           </label>
-          <button class="button popup__button popup__button_disabled" type="submit" disabled>Salvar</button>
+          <button class="popup__button popup__button_disabled" type="submit" disabled>Salvar</button>
         </form>
       </div>
     </div>
@@ -71,21 +71,21 @@
               type="url" />
             <span class="popup__error link-image-error"></span>
           </label>
-          <button class="button popup__button popup__button_disabled" type="submit" disabled>Criar</button>
+          <button class="popup__button popup__button_disabled" type="submit" disabled>Criar</button>
         </form>
       </div>
     </div>
     <div class="popup" id="image-popup">
       <div class="popup__content popup__content_content_image">
         <button aria-label="Fechar pop-up" class="popup__close" type="button"></button>
-        <img alt="" class="popup__image" src="./images/placeholder.jpg" />
+        <img alt="Pré-visualização do local selecionado" class="popup__image" src="./images/placeholder.jpg" />
         <p class="popup__caption"></p>
       </div>
     </div>
   </div>
   <template id="card-template">
     <li class="card">
-      <img class="card__image" alt="" src="" />
+      <img class="card__image" alt="Imagem do local" src="" />
       <button aria-label="Excluir cartão" class="card__delete-button" type="button"></button>
       <div class="card__description">
         <h2 class="card__title"></h2>
@@ -93,7 +93,7 @@
       </div>
     </li>
   </template>
-  <script src="./scripts/index.js"></script>
+  <script type="module" src="./scripts/index.js"></script>
 </body>
 
 </html>

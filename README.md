@@ -103,7 +103,7 @@ O site já abre com **seis cartões de exemplo**: Vale de Yosemite, Lago Louise,
 | :---: | :--- | :--- |
 | **Marcação** | ![HTML5](https://img.shields.io/badge/-HTML5-E34F26?logo=html5&logoColor=white&style=flat-square) | Estrutura semântica (`header`, `main`, `section`, `footer`), `<template>` para os cartões e formulários nativos com validação (`required`, `type="url"`). |
 | **Estilo** | ![CSS3](https://img.shields.io/badge/-CSS3-1572B6?logo=css3&logoColor=white&style=flat-square) | Metodologia BEM, **CSS Grid** (`repeat(auto-fit, 282px)`), **Flexbox**, *media queries*, `position: fixed` para os modais e `@import` para modularizar o CSS. |
-| **Lógica** | ![JavaScript](https://img.shields.io/badge/-JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat-square) | JavaScript ES6+ puro: `querySelector`, `addEventListener`, `classList`, `closest`, `importNode`, desestruturação e parâmetros padrão. |
+| **Lógica** | ![JavaScript](https://img.shields.io/badge/-JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat-square) | JavaScript ES6+ com módulos, classes, métodos privados, `querySelector`, `addEventListener`, `classList` e `closest`. |
 | **Reset** | `normalize.css` | Padronização de estilos entre navegadores (pasta `vendor/`). |
 | **Tipografia** | Inter (`fonts.css`) | Fonte declarada em `vendor/fonts.css` e aplicada com *fallback* para Arial e sans-serif. |
 | **Qualidade** | ![Prettier](https://img.shields.io/badge/-Prettier-F7B93E?logo=prettier&logoColor=black&style=flat-square) | Formatação consistente do código (`.prettierignore` configurado). |
@@ -135,7 +135,10 @@ web_project_around_pt/
 ├── 📁 pages/
 │   └── index.css         # Ponto de entrada: importa vendor/ e blocks/
 ├── 📁 scripts/
-│   └── index.js          # Toda a lógica da aplicação
+│   ├── Card.js           # Criação e eventos de cada cartão
+│   ├── FormValidator.js  # Validação reutilizável dos formulários
+│   ├── index.js          # Inicialização e ações da página
+│   └── utils.js          # Funções e eventos compartilhados dos modais
 ├── 📁 vendor/
 │   ├── normalize.css     # Reset entre navegadores
 │   └── fonts.css         # Declarações da fonte Inter
@@ -150,12 +153,13 @@ web_project_around_pt/
  Carregamento da página
           │
           ▼
- initialCards.forEach ──► renderCard() ──► getCardElement()  (clona o <template>)
+ initialCards.forEach ──► renderCard() ──► new Card(data, templateSelector)
+                                                │
+                                getCardElement() clona o <template>
                                                 │
               ┌─────────────────────────────────┼───────────────────────────┐
               ▼                                 ▼                           ▼
-     handleLikeButtonClick          handleDeleteButtonClick        handleImageClick
-     (alterna estado ativo)         (remove o cartão)              (abre o modal de imagem)
+       Curtir cartão                 Excluir cartão             Abrir imagem ampliada
 ```
 
 <p align="right"><a href="#readme-topo">⬆ voltar ao topo</a></p>
@@ -164,14 +168,14 @@ web_project_around_pt/
 
 ## 🧠 Destaques técnicos
 
-- **Componentização com `<template>`:** o cartão é definido uma única vez no HTML e clonado com `document.importNode`, evitando strings de HTML dentro do JavaScript.
-- **Funções pequenas e com responsabilidade única:** `openModal`, `closeModal`, `clearPopupForm`, `showInputError`, `hideInputError`, `updateSubmitButton`, `fillProfileForm`, `getCardElement`, `renderCard` e os `handle…` de cada evento.
-- **Parâmetros padrão e desestruturação:** `getCardElement({ name = "Lugar sem nome", link = "./images/placeholder.jpg" })` garante um cartão válido mesmo com dados incompletos.
+- **Componentização com `<template>`:** a classe `Card` clona o cartão definido no HTML, preenche seus dados e registra os eventos sem construir marcação com `innerHTML`.
+- **Classes com responsabilidades específicas:** `Card` controla os cartões; `FormValidator` valida um formulário; `utils.js` reúne funções e eventos compartilhados dos modais.
+- **Módulos ES:** `index.js` importa as classes e funções necessárias, e cada classe fica em seu próprio arquivo.
 - **Estado dos modais via classe CSS:** o modificador `popup_is-opened` controla a exibição, mantendo a lógica visual no CSS e o JavaScript enxuto.
 - **Fechamento consistente dos modais:** um único fluxo trata o botão de fechar, o clique no fundo e a tecla `Escape`; ao fechar, limpa os campos e os erros dos formulários.
-- **Delegação por contexto com `closest`:** `event.target.closest(".card").remove()` exclui o cartão certo sem precisar de identificadores.
+- **Remoção contextual:** `event.currentTarget.closest(".card").remove()` exclui o cartão correspondente sem precisar de identificadores.
 - **Grade fluida:** `grid-template-columns: repeat(auto-fit, 282px)` reorganiza as colunas sozinha conforme a largura da janela.
-- **Validação dos formulários:** os formulários usam `novalidate` para exibir mensagens junto aos campos com `validationMessage`; `checkValidity()` atualiza o estado do botão de envio conforme todos os campos.
+- **Validação dos formulários:** `FormValidator` usa `ValidityState` e `validationMessage` para exibir erros e habilita o botão somente quando todos os campos são válidos.
 - **Novos cartões em primeiro lugar:** `container.prepend(...)` coloca a publicação mais recente no topo da galeria.
 
 <p align="right"><a href="#readme-topo">⬆ voltar ao topo</a></p>
@@ -196,21 +200,11 @@ git clone https://github.com/Leandro-90/web_project_around_pt.git
 # 2. Entre na pasta do projeto
 cd web_project_around_pt
 
-# 3. Abra o index.html no navegador
-#    (clique duas vezes no arquivo ou use uma extensão como o Live Server do VS Code)
-```
-
-### Executando com um servidor local (opcional)
-
-```bash
-# Python 3
+# 3. Inicie um servidor local (necessário para carregar módulos ES)
 python -m http.server 5500
-
-# ou Node.js
-npx serve .
 ```
 
-Depois acesse `http://localhost:5500`.
+Abra `http://localhost:5500` no navegador. Também é possível usar uma extensão de servidor local, como Live Server no VS Code.
 
 ### Formatando o código (opcional)
 

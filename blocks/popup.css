@@ -76,6 +76,10 @@
   margin-bottom: 10px;
 }
 
+.popup__input:hover {
+  border-bottom-color: rgba(0, 0, 0, 0.5);
+}
+
 .popup__input:last-of-type {
   margin-bottom: 0;
 }
@@ -103,8 +107,9 @@
 }
 
 .popup__image {
-  max-width: 100%;
-  object-fit: cover;
+  max-width: 75vw;
+  max-height: 75vh;
+  object-fit: contain;
 }
 
 .popup__caption {
