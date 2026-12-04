@@ -1,11 +1,9 @@
-import Card from "./Card.js";
-import FormValidator from "./FormValidator.js";
-import {
-  clearPopupForm,
-  closeModal,
-  openModal,
-  setPopupEventListeners,
-} from "./utils.js";
+import Card from "../components/Card.js";
+import FormValidator from "../components/FormValidator.js";
+import PopupWithForm from "../components/PopupWithForm.js";
+import PopupWithImage from "../components/PopupWithImage.js";
+import Section from "../components/Section.js";
+import UserInfo from "../components/UserInfo.js";
 
 const initialCards = [
   {
@@ -43,78 +41,63 @@ const validationConfig = {
   errorVisibleClass: "popup__error_visible",
 };
 
-const profileTitle = document.querySelector(".profile__title");
-const profileDescription = document.querySelector(".profile__description");
 const nameInput = document.querySelector(".popup__input_type_name");
 const descriptionInput = document.querySelector(
   ".popup__input_type_description",
 );
-const editPopup = document.querySelector("#edit-popup");
 const editProfileButton = document.querySelector(".profile__edit-button");
 const editProfileForm = document.querySelector("#edit-profile-form");
 const editProfileValidator = new FormValidator(
   validationConfig,
   editProfileForm,
 );
-const newCardPopup = document.querySelector("#new-card-popup");
 const newCardButton = document.querySelector(".profile__add-button");
 const newCardForm = document.querySelector("#new-card-form");
 const newCardValidator = new FormValidator(validationConfig, newCardForm);
 const cardTemplateSelector = "#card-template";
-const cardsList = document.querySelector(".cards__list");
-const popups = [...document.getElementsByClassName("popup")];
+const userInfo = new UserInfo({
+  nameSelector: ".profile__title",
+  jobSelector: ".profile__description",
+});
+const imagePopup = new PopupWithImage("#image-popup");
+const createCardElement = (data) =>
+  new Card(data, cardTemplateSelector, (link, caption) =>
+    imagePopup.open(link, caption),
+  ).getCardElement();
 
-function fillProfileForm() {
-  nameInput.value = profileTitle.textContent;
-  descriptionInput.value = profileDescription.textContent;
-}
+const cardsSection = new Section(
+  {
+    items: initialCards,
+    renderer: createCardElement,
+  },
+  ".cards__list",
+);
 
-function handleOpenEditModal() {
-  fillProfileForm();
+const editPopup = new PopupWithForm(
+  ({ name, description }) => {
+    userInfo.setUserInfo({ name, job: description });
+  },
+  "#edit-popup",
+);
+const newCardPopup = new PopupWithForm(
+  ({ "place-name": name, link }) => {
+    cardsSection.addItem(createCardElement({ name, link }), true);
+  },
+  "#new-card-popup",
+);
+
+editProfileButton.addEventListener("click", () => {
+  const { name, job } = userInfo.getUserInfo();
+  nameInput.value = name;
+  descriptionInput.value = job;
   editProfileValidator.updateSubmitButtonState();
-  openModal(editPopup);
-}
+  editPopup.open();
+});
+newCardButton.addEventListener("click", () => newCardPopup.open());
 
-function handleOpenNewCardModal() {
-  clearPopupForm(newCardPopup);
-  openModal(newCardPopup);
-}
-
-function handleProfileFormSubmit(event) {
-  event.preventDefault();
-
-  profileTitle.textContent = nameInput.value;
-  profileDescription.textContent = descriptionInput.value;
-  closeModal(editPopup);
-}
-
-function renderCard(data, container) {
-  const card = new Card(data, cardTemplateSelector);
-  container.prepend(card.getCardElement());
-}
-
-function handleCardFormSubmit(event) {
-  event.preventDefault();
-
-  const cardForm = event.target;
-  renderCard(
-    {
-      name: cardForm.elements["place-name"].value,
-      link: cardForm.elements.link.value,
-    },
-    cardsList,
-  );
-  closeModal(newCardPopup);
-}
-
-editProfileButton.addEventListener("click", handleOpenEditModal);
-editProfileForm.addEventListener("submit", handleProfileFormSubmit);
-
-newCardButton.addEventListener("click", handleOpenNewCardModal);
-newCardForm.addEventListener("submit", handleCardFormSubmit);
-
-initialCards.forEach((card) => renderCard(card, cardsList));
-
+cardsSection.renderItems();
+editPopup.setEventListeners();
+newCardPopup.setEventListeners();
+imagePopup.setEventListeners();
 editProfileValidator.setEventListeners();
 newCardValidator.setEventListeners();
-popups.forEach(setPopupEventListeners);

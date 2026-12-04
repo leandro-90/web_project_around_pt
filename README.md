@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="./images/logo.svg" alt="Logotipo Around The U.S." width="220" />
+<img src="./src/images/logo.svg" alt="Logotipo Around The U.S." width="220" />
 
 # Around The U.S.
 
@@ -104,8 +104,8 @@ O site já abre com **seis cartões de exemplo**: Vale de Yosemite, Lago Louise,
 | **Marcação** | ![HTML5](https://img.shields.io/badge/-HTML5-E34F26?logo=html5&logoColor=white&style=flat-square) | Estrutura semântica (`header`, `main`, `section`, `footer`), `<template>` para os cartões e formulários nativos com validação (`required`, `type="url"`). |
 | **Estilo** | ![CSS3](https://img.shields.io/badge/-CSS3-1572B6?logo=css3&logoColor=white&style=flat-square) | Metodologia BEM, **CSS Grid** (`repeat(auto-fit, 282px)`), **Flexbox**, *media queries*, `position: fixed` para os modais e `@import` para modularizar o CSS. |
 | **Lógica** | ![JavaScript](https://img.shields.io/badge/-JavaScript-F7DF1E?logo=javascript&logoColor=black&style=flat-square) | JavaScript ES6+ com módulos, classes, métodos privados, `querySelector`, `addEventListener`, `classList` e `closest`. |
-| **Reset** | `normalize.css` | Padronização de estilos entre navegadores (pasta `vendor/`). |
-| **Tipografia** | Inter (`fonts.css`) | Fonte declarada em `vendor/fonts.css` e aplicada com *fallback* para Arial e sans-serif. |
+| **Reset** | `normalize.css` | Padronização de estilos entre navegadores (pasta `src/vendor/`). |
+| **Tipografia** | Inter (`fonts.css`) | Fonte declarada em `src/vendor/fonts.css` e aplicada com *fallback* para Arial e sans-serif. |
 | **Qualidade** | ![Prettier](https://img.shields.io/badge/-Prettier-F7B93E?logo=prettier&logoColor=black&style=flat-square) | Formatação consistente do código (`.prettierignore` configurado). |
 | **Versionamento** | ![Git](https://img.shields.io/badge/-Git-F05032?logo=git&logoColor=white&style=flat-square) ![GitHub](https://img.shields.io/badge/-GitHub-181717?logo=github&logoColor=white&style=flat-square) | Controle de versão e hospedagem do código. |
 | **Hospedagem** | ![GitHub Pages](https://img.shields.io/badge/-GitHub%20Pages-222222?logo=githubpages&logoColor=white&style=flat-square) | Publicação estática do site. |
@@ -122,28 +122,34 @@ O CSS segue a organização **BEM com arquivos por bloco** (*Nested BEM file str
 
 ```text
 web_project_around_pt/
-├── 📁 blocks/            # Um arquivo CSS por bloco BEM
-│   ├── page.css
-│   ├── header.css
-│   ├── content.css
-│   ├── profile.css
-│   ├── cards.css         # Grade (lista) de cartões
-│   ├── card.css          # Cartão individual
-│   ├── popup.css         # Modais (perfil, novo local, imagem)
-│   └── footer.css
-├── 📁 images/            # Logo, avatar, ícones SVG e placeholder
-├── 📁 pages/
-│   └── index.css         # Ponto de entrada: importa vendor/ e blocks/
-├── 📁 scripts/
-│   ├── Card.js           # Criação e eventos de cada cartão
-│   ├── FormValidator.js  # Validação reutilizável dos formulários
-│   ├── index.js          # Inicialização e ações da página
-│   └── utils.js          # Funções e eventos compartilhados dos modais
-├── 📁 vendor/
-│   ├── normalize.css     # Reset entre navegadores
-│   └── fonts.css         # Declarações da fonte Inter
+├── 📁 src/
+│   ├── 📁 blocks/         # Um arquivo CSS por bloco BEM
+│   │   ├── page.css
+│   │   ├── header.css
+│   │   ├── content.css
+│   │   ├── profile.css
+│   │   ├── cards.css     # Grade (lista) de cartões
+│   │   ├── card.css      # Cartão individual
+│   │   ├── popup.css     # Pop-ups (perfil, novo local, imagem)
+│   │   └── footer.css
+│   ├── 📁 images/        # Logo, avatar, ícones SVG e placeholder
+│   ├── 📁 pages/
+│   │   ├── index.css     # Ponto de entrada: importa vendor/ e blocks/
+│   │   └── index.js      # Instâncias das classes e ouvintes da página
+│   ├── 📁 components/
+│   │   ├── Card.js       # Criação e eventos de cada cartão
+│   │   ├── FormValidator.js
+│   │   ├── Popup.js      # Abertura, fechamento e eventos comuns dos pop-ups
+│   │   ├── PopupWithForm.js
+│   │   ├── PopupWithImage.js
+│   │   ├── Section.js
+│   │   └── UserInfo.js
+│   ├── 📁 vendor/
+│   │   ├── normalize.css # Reset entre navegadores
+│   │   └── fonts.css     # Declarações da fonte Inter
+│   └── index.html        # Estrutura da página, pop-ups e <template> do cartão
+├── index.html            # Encaminha para src/index.html no deploy estático
 ├── .prettierignore
-├── index.html            # Estrutura da página, modais e <template> do cartão
 └── README.md
 ```
 
@@ -153,7 +159,7 @@ web_project_around_pt/
  Carregamento da página
           │
           ▼
- initialCards.forEach ──► renderCard() ──► new Card(data, templateSelector)
+ initialCards ──► Section.renderItems() ──► Card(data, templateSelector, callback)
                                                 │
                                 getCardElement() clona o <template>
                                                 │
@@ -169,10 +175,10 @@ web_project_around_pt/
 ## 🧠 Destaques técnicos
 
 - **Componentização com `<template>`:** a classe `Card` clona o cartão definido no HTML, preenche seus dados e registra os eventos sem construir marcação com `innerHTML`.
-- **Classes com responsabilidades específicas:** `Card` controla os cartões; `FormValidator` valida um formulário; `utils.js` reúne funções e eventos compartilhados dos modais.
+- **Classes com responsabilidades específicas:** `Card` controla os cartões; `Section` renderiza a lista; `Popup` e suas subclasses gerenciam os pop-ups; `UserInfo` atualiza o perfil; `FormValidator` valida formulários.
 - **Módulos ES:** `index.js` importa as classes e funções necessárias, e cada classe fica em seu próprio arquivo.
 - **Estado dos modais via classe CSS:** o modificador `popup_is-opened` controla a exibição, mantendo a lógica visual no CSS e o JavaScript enxuto.
-- **Fechamento consistente dos modais:** um único fluxo trata o botão de fechar, o clique no fundo e a tecla `Escape`; ao fechar, limpa os campos e os erros dos formulários.
+- **Fechamento consistente dos pop-ups:** `Popup` trata o botão de fechar, o clique no fundo e a tecla `Escape`; `PopupWithForm` limpa os campos e os erros ao fechar.
 - **Remoção contextual:** `event.currentTarget.closest(".card").remove()` exclui o cartão correspondente sem precisar de identificadores.
 - **Grade fluida:** `grid-template-columns: repeat(auto-fit, 282px)` reorganiza as colunas sozinha conforme a largura da janela.
 - **Validação dos formulários:** `FormValidator` usa `ValidityState` e `validationMessage` para exibir erros e habilita o botão somente quando todos os campos são válidos.
